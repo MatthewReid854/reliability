@@ -610,3 +610,18 @@ def test_Fit_Everything():
     assert_allclose(LS.Exponential_1P_BIC, 197.06920107995282, rtol=rtol, atol=atol)
     assert_allclose(LS.Exponential_1P_loglik, -95.88544185670239, rtol=rtol, atol=atol)
     assert_allclose(LS.Exponential_1P_AD, 549.85986679373, rtol=rtol, atol=atol)
+
+
+def test_best_optimizer_with_positive_loglik():
+    # the log-likelihood is positive when the failure times are small. optimizer='best' must still return the highest log-likelihood
+    warnings.filterwarnings(action="ignore", category=RuntimeWarning)
+    failures = [1.3e-05, 5.2e-05, 1.21e-04]
+    for force_beta in [None, 2]:
+        logliks = []
+        for optimizer in ['TNC', 'L-BFGS-B', 'nelder-mead', 'powell']:
+            fit = Fit_Weibull_2P(failures=failures, optimizer=optimizer, force_beta=force_beta, show_probability_plot=False, print_results=False)
+            if fit.optimizer is not None:  # None means the optimizer failed
+                logliks.append(fit.loglik)
+        best = Fit_Weibull_2P(failures=failures, optimizer='best', force_beta=force_beta, show_probability_plot=False, print_results=False)
+        assert best.loglik > 0
+        assert_allclose(best.loglik, max(logliks), rtol=1e-9, atol=0)

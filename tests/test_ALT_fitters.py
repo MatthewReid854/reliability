@@ -539,3 +539,20 @@ def test_Fit_Everything_ALT_dual_stress():
     assert_allclose(model.Exponential_Power_Exponential_AICc, 7088.800993682692, rtol=rtol, atol=atol)
     assert_allclose(model.Exponential_Power_Exponential_BIC, 7103.18139225838, rtol=rtol, atol=atol)
     assert_allclose(model.Exponential_Power_Exponential_loglik, -3541.3871039842033, rtol=rtol, atol=atol)
+
+
+def test_best_optimizer_ALT():
+    # optimizer='best' must return the highest log-likelihood whether the log-likelihood is negative (scale=1) or positive (scale=1e-6)
+    warnings.filterwarnings(action="ignore", category=RuntimeWarning)
+    stress = [100] * 5 + [150] * 5 + [200] * 5
+    times = [248, 456, 528, 731, 813, 164, 176, 289, 319, 386, 91, 133, 186, 224, 291]
+    for scale in [1, 1e-6]:
+        failures = [t * scale for t in times]
+        logliks = []
+        for optimizer in ["TNC", "L-BFGS-B", "nelder-mead", "powell"]:
+            fit = Fit_Weibull_Power(failures=failures, failure_stress=stress, optimizer=optimizer, show_probability_plot=False, show_life_stress_plot=False, print_results=False)
+            if fit.optimizer is not None:  # None means the optimizer failed
+                logliks.append(fit.loglik)
+        best = Fit_Weibull_Power(failures=failures, failure_stress=stress, optimizer="best", show_probability_plot=False, show_life_stress_plot=False, print_results=False)
+        assert (best.loglik > 0) == (scale == 1e-6)
+        assert_allclose(best.loglik, max(logliks), rtol=1e-9, atol=0)

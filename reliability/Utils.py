@@ -5563,7 +5563,7 @@ class MLE_optimization:
                         )
                     else:
                         LL2 = 2 * LL_func(guess, failures, right_censored)
-                    LL_array.append(np.abs(LL2))
+                    LL_array.append(LL2)
                     delta_LL = abs(LL_array[-1] - LL_array[-2])
             else:  # this will only be run for Weibull_2P, Normal_2P, and Lognormal_2P so the guess is structured with this in mind
                 bounds = [bounds[0]]
@@ -5584,7 +5584,7 @@ class MLE_optimization:
                     LL2 = 2 * LL_func_force(
                         guess, failures, right_censored, force_shape
                     )
-                    LL_array.append(np.abs(LL2))
+                    LL_array.append(LL2)
                     delta_LL = abs(LL_array[-1] - LL_array[-2])
                     guess = result.x  # update the guess each iteration
             return result.success, LL_array[-1], result.x
@@ -6003,7 +6003,7 @@ class ALT_MLE_optimization:
                         method=optimizer,
                         bounds=bounds,
                     )
-                    LL2 = -LL_func(
+                    LL2 = LL_func(
                         result.x,
                         failures,
                         right_censored,
@@ -6027,7 +6027,7 @@ class ALT_MLE_optimization:
                         method=optimizer,
                         bounds=bounds,
                     )
-                    LL2 = -LL_func(
+                    LL2 = LL_func(
                         result.x,
                         failures,
                         right_censored,
@@ -6036,7 +6036,7 @@ class ALT_MLE_optimization:
                         right_censored_stress_1,
                         right_censored_stress_2,
                     )
-                LL_array.append(np.abs(LL2))
+                LL_array.append(LL2)
                 delta_LL = abs(LL_array[-1] - LL_array[-2])
                 guess = result.x  # update the guess each iteration
             return result.success, LL_array[-1], result.x
