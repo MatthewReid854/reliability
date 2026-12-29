@@ -142,7 +142,7 @@ class KaplanMeier:
         cens_code = np.hstack([F, RC])
         Data = {"times": times, "cens_code": cens_code}
         df = pd.DataFrame(Data, columns=["times", "cens_code"])
-        df2 = df.sort_values(by="times")
+        df2 = df.sort_values(by=["times", "cens_code"], ascending=[True, False])  # failures first at ties
         d = df2["times"].values
         c = df2["cens_code"].values
 
@@ -467,7 +467,7 @@ class NelsonAalen:
         cens_code = np.hstack([F, RC])
         Data = {"times": times, "cens_code": cens_code}
         df = pd.DataFrame(Data, columns=["times", "cens_code"])
-        df2 = df.sort_values(by="times")
+        df2 = df.sort_values(by=["times", "cens_code"], ascending=[True, False])  # failures first at ties
         d = df2["times"].values
         c = df2["cens_code"].values
 
@@ -798,7 +798,7 @@ class RankAdjustment:
         cens_code = np.hstack([F, RC])
         Data = {"times": times, "cens_code": cens_code}
         df = pd.DataFrame(Data, columns=["times", "cens_code"])
-        df2 = df.sort_values(by="times")
+        df2 = df.sort_values(by=["times", "cens_code"], ascending=[True, False])  # failures first at ties
         d = df2["times"].values
         c = df2["cens_code"].values
         n = len(d)  # number of items
