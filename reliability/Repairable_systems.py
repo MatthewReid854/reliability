@@ -357,7 +357,8 @@ class optimal_replacement_time:
             ) / ORT
         elif q == 0:  # as good as new
             alpha_multiple = 3
-            t = np.linspace(1, weibull_alpha * alpha_multiple, 10000)
+            # start below 1 for small alpha, so the result does not depend on the time unit
+            t = np.linspace(min(1, weibull_alpha / 1000), weibull_alpha * alpha_multiple, 10000)
 
             # survival function and its integral
             calc_SF = lambda x: np.exp(-((x / weibull_alpha) ** weibull_beta))
@@ -651,7 +652,7 @@ class ROCOF:
             else:
                 x_to_plot = x[:-1]
         else:
-            rocof = (n + 1) / sum(ti)
+            rocof = len(ti) / tn
             self.trend = "constant"
             self.ROCOF = rocof
             self.Beta_hat = "not calculated when trend is constant"
