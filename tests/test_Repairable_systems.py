@@ -71,3 +71,18 @@ def test_MCF_parametric():
     assert_allclose(results.beta_upper, 1.8698127619704332, rtol=rtol, atol=atol)
 
 
+
+
+def test_ROCOF_constant_trend_with_test_end():
+    results = ROCOF(times_between_failures=[100] * 10, test_end=1200, show_plot=False, print_results=False)
+    assert results.trend == 'constant'
+    assert_allclose(results.ROCOF, 10 / 1200, rtol=rtol, atol=atol)
+
+
+def test_optimal_replacement_time_below_one_time_unit():
+    # changing the time unit must scale the result
+    years = optimal_replacement_time(cost_PM=1, cost_CM=100, weibull_alpha=2, weibull_beta=3, q=0,
+                                     print_results=False, show_time_plot=False, show_ratio_plot=False)
+    days = optimal_replacement_time(cost_PM=1, cost_CM=100, weibull_alpha=730, weibull_beta=3, q=0,
+                                    print_results=False, show_time_plot=False, show_ratio_plot=False)
+    assert_allclose(years.ORT, days.ORT / 365, rtol=1e-2)
