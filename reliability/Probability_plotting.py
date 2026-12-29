@@ -127,7 +127,7 @@ def plotting_positions(failures=None, right_censored=None, a=None, sort=False):
     n = len(all_data)
     data = {"times": all_data, "cens_codes": cens_codes}
     df = pd.DataFrame(data, columns=["times", "cens_codes"])
-    df_sorted = df.sort_values(by="times")
+    df_sorted = df.sort_values(by=["times", "cens_codes"], ascending=[True, False])  # failures first at ties
     df_sorted["reverse_i"] = np.arange(1, n + 1)[::-1]
     failure_rows = df_sorted.loc[df_sorted["cens_codes"] == 1.0]
     reverse_i = failure_rows["reverse_i"].values
